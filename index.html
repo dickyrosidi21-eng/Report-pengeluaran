@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Pengeluaran Ayah & Keluarga</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Gaya dasar halaman dan pencegahan scroll horizontal */
+        html, body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Gaya tombol tab utama */
+        .main-tab-active {
+            background-color: #059669;
+            color: #ffffff;
+            box-shadow: 0 4px 12px -2px rgba(5, 150, 105, 0.28);
+        }
+
+        .main-tab-inactive {
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        .main-tab-inactive:hover {
+            background-color: #e2e8f0;
+            color: #0f172a;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen pb-14">
+
+    <!-- Wadah notifikasi toast -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- Header Aplikasi -->
+    <header class="bg-gradient-to-r from-brand-900 via-brand-800 to-teal-800 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/15 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-wallet text-emerald-200 text-lg pointer-events-none"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Jurnal Pengeluaran Ayah & Keluarga</h1>
+                    <p class="text-[11px] sm:text-xs text-emerald-100/90 truncate">Pencatatan Harian Ayah Pekerja, Mutasi & Laporan Istri</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="header-stage-badge" class="hidden md:inline-flex items-center gap-1.5 bg-emerald-950/50 border border-emerald-400/30 text-emerald-100 px-3 py-1.5 rounded-full text-xs font-bold">
+                    <i class="fa-solid fa-shield-halved text-emerald-300 pointer-events-none"></i>
+                    <span id="header-stage-label" class="pointer-events-none">Tahap 1: Saldo Awal</span>
+                </span>
+
+                <button type="button" id="logout-btn" onclick="logoutToStage1()"
+                    class="hidden items-center gap-1.5 bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/35 text-rose-100 active:scale-95 transition px-3 py-2 rounded-xl text-xs font-bold">
+                    <i class="fa-solid fa-right-from-bracket pointer-events-none"></i>
+                    <span class="pointer-events-none">Logout</span>
+                </button>
+
+                <button type="button" onclick="openDataModal()"
+                    class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/15 active:scale-95 transition px-3 py-2 rounded-xl text-xs font-semibold"
+                    title="Backup, Restore, CSV & Reset">
+                    <i class="fa-solid fa-database pointer-events-none"></i>
+                    <span class="hidden sm:inline pointer-events-none">Data</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 pt-5">
+
+        <!-- ===================================================================== -->
+        <!-- TAHAP 1: LOGIN / CHECK-IN SALDO AWAL HARIAN                           -->
+        <!-- ===================================================================== -->
+        <section id="stage-1-section" class="max-w-lg mx-auto my-2 sm:my-5">
+            <!-- Indikator langkah -->
+            <div class="flex items-center justify-center gap-2 mb-5">
+                <div class="flex items-center gap-2 bg-brand-700 text-white px-3.5 py-1.5 rounded-full text-xs font-bold shadow-sm">
+                    <span class="w-5 h-5 rounded-full bg-white text-brand-800 flex items-center justify-center text-[11px] font-black">1</span>
+                    <span>Login Saldo Awal</span>
+                </div>
+                <div class="w-8 h-0.5 bg-slate-300"></div>
+                <div class="flex items-center gap-2 bg-white text-slate-400 border border-slate-200 px-3.5 py-1.5 rounded-full text-xs font-semibold">
+                    <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-[11px] font-bold">2</span>
+                    <span>Catat & Mutasi</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-lg border border-slate-200/90 overflow-hidden">
+                <div class="bg-gradient-to-br from-brand-50 via-emerald-50 to-teal-50 px-6 py-5 border-b border-emerald-100 text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-600 text-white flex items-center justify-center mx-auto mb-2.5 shadow-md shadow-brand-600/20">
+                        <i class="fa-solid fa-sun text-xl pointer-events-none"></i>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Check-In Saldo Awal Harian</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-sm mx-auto">
+                        Isi saldo awal atau uang pegangan untuk tanggal yang dipilih sebelum masuk ke pencatatan harian.
+                    </p>
+                </div>
+
+                <!-- Kotak carry-over sisa saldo hari sebelumnya -->
+                <div id="carryover-banner" class="hidden mx-6 mt-5 p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-950">
+                    <div class="flex items-start justify-between gap-2.5">
+                        <div class="flex items-start gap-2.5 text-xs">
+                            <i class="fa-solid fa-rotate-right text-sky-600 text-base mt-0.5 shrink-0"></i>
+                            <div>
+                                <p id="carryover-heading" class="font-extrabold text-sky-900">Sisa saldo hari sebelumnya tersedia</p>
+                                <p id="carryover-subtext" class="text-sky-800/90 mt-0.5">Teruskan sisa saldo akhir kemarin atau masukkan nominal baru.</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="applyCarryoverToStage1()"
+                            class="shrink-0 bg-sky-600 hover:bg-sky-700 text-white font-bold px-3 py-1.5 rounded-xl text-[11px] transition active:scale-95">
+                            Pakai Sisa
+                        </button>
+                    </div>
+                </div>
+
+                <form id="stage1-form" onsubmit="submitStage1(event)" class="p-6 space-y-4">
+                    <div>
+                        <label for="stage1-date" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Tanggal Catatan
+                        </label>
+                        <input type="date" id="stage1-date" required onchange="onStage1DateChanged()"
+                            class="w-full rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+
+                    <div>
+                        <label for="stage1-amount" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Saldo Awal / Uang Pegangan (Rp)
+                        </label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">Rp</span>
+                            <input type="text" id="stage1-amount" inputmode="numeric" placeholder="0" required
+                                oninput="formatRupiahField(this)"
+                                class="w-full rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white pl-11 pr-4 py-3 text-lg font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+
+                        <!-- Tombol nominal cepat -->
+                        <div class="grid grid-cols-4 gap-2 mt-2.5">
+                            <button type="button" onclick="setStage1QuickAmount(50000)"
+                                class="py-2 px-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 font-bold text-xs border border-brand-200/70 transition active:scale-95">
+                                50.000
+                            </button>
+                            <button type="button" onclick="setStage1QuickAmount(100000)"
+                                class="py-2 px-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 font-bold text-xs border border-brand-200/70 transition active:scale-95">
+                                100.000
+                            </button>
+                            <button type="button" onclick="setStage1QuickAmount(150000)"
+                                class="py-2 px-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 font-bold text-xs border border-brand-200/70 transition active:scale-95">
+                                150.000
+                            </button>
+                            <button type="button" onclick="setStage1QuickAmount(200000)"
+                                class="py-2 px-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 font-bold text-xs border border-brand-200/70 transition active:scale-95">
+                                200.000
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="stage1-source" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Sumber Dana
+                        </label>
+                        <select id="stage1-source"
+                            class="w-full rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="Dikasih istri pagi ini">Dikasih istri pagi ini</option>
+                            <option value="Sisa hari sebelumnya">Sisa hari sebelumnya</option>
+                            <option value="Kas / dompet pribadi">Kas / dompet pribadi</option>
+                            <option value="Transfer">Transfer</option>
+                        </select>
+                    </div>
+
+                    <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+                        <button type="button" id="stage1-cancel-btn" onclick="cancelEditStage1()"
+                            class="hidden sm:w-1/3 py-3 px-4 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm transition">
+                            Batal
+                        </button>
+                        <button type="submit"
+                            class="flex-1 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-extrabold py-3.5 px-5 rounded-xl shadow-md shadow-brand-600/20 transition flex items-center justify-center gap-2 text-sm">
+                            <span>Lanjut ke Tahap 2</span>
+                            <i class="fa-solid fa-arrow-right pointer-events-none"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAHAP 2: DASHBOARD PENCATATAN HARIAN & MUTASI REKENING               -->
+        <!-- ===================================================================== -->
+        <section id="stage-2-section" class="hidden space-y-6">
+
+            <!-- Bar kontrol tanggal & tombol ubah saldo awal / top up -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex items-center justify-between sm:justify-start gap-2.5 flex-wrap">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="stepStage2Date(-1)"
+                            class="w-9 h-9 rounded-xl border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600 transition"
+                            title="Hari Sebelumnya">
+                            <i class="fa-solid fa-chevron-left text-xs pointer-events-none"></i>
+                        </button>
+                        <input type="date" id="stage2-date" onchange="onStage2DateChanged(this.value)"
+                            class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <button type="button" onclick="stepStage2Date(1)"
+                            class="w-9 h-9 rounded-xl border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600 transition"
+                            title="Hari Berikutnya">
+                            <i class="fa-solid fa-chevron-right text-xs pointer-events-none"></i>
+                        </button>
+                    </div>
+                    <span id="stage2-date-label" class="text-xs sm:text-sm font-bold text-slate-700"></span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="editCurrentDayInitialBalance()"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-3.5 py-2.5 rounded-xl text-xs transition active:scale-95">
+                        <i class="fa-solid fa-pen-to-square text-brand-700 pointer-events-none"></i>
+                        <span class="pointer-events-none">Ubah Saldo Awal</span>
+                    </button>
+                    <button type="button" onclick="openTopUpModal()"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs shadow-sm transition active:scale-95">
+                        <i class="fa-solid fa-circle-plus pointer-events-none"></i>
+                        <span class="pointer-events-none">Top Up Saldo</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ringkasan 4 Metrik Utama -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-slate-500">Saldo Awal</span>
+                        <i class="fa-solid fa-coins text-amber-500"></i>
+                    </div>
+                    <p id="metric-initial" class="text-base sm:text-xl font-extrabold text-slate-900">Rp 0</p>
+                    <p id="metric-source" class="text-[11px] text-slate-500 mt-1 truncate">Sumber: -</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-slate-500">Top Up Hari Ini</span>
+                        <i class="fa-solid fa-circle-plus text-sky-600"></i>
+                    </div>
+                    <p id="metric-topup" class="text-base sm:text-xl font-extrabold text-sky-700">Rp 0</p>
+                    <p id="metric-topup-note" class="text-[11px] text-slate-500 mt-1 truncate">Penambahan dana</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-slate-500">Total Terpakai</span>
+                        <i class="fa-solid fa-receipt text-rose-500"></i>
+                    </div>
+                    <p id="metric-spent" class="text-base sm:text-xl font-extrabold text-rose-600">Rp 0</p>
+                    <p id="metric-spent-note" class="text-[11px] text-slate-500 mt-1 truncate">Belum ada pengeluaran</p>
+                </div>
+
+                <div id="metric-remaining-card" class="bg-gradient-to-br from-brand-50 to-emerald-100/70 rounded-2xl p-4 shadow-sm border border-brand-200">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-brand-900">Sisa Saldo Sekarang</span>
+                        <i class="fa-solid fa-piggy-bank text-brand-700"></i>
+                    </div>
+                    <p id="metric-remaining" class="text-base sm:text-xl font-extrabold text-brand-950">Rp 0</p>
+                    <p id="metric-remaining-note" class="text-[11px] font-bold text-brand-800 mt-1 truncate">Saldo aman</p>
+                </div>
+            </div>
+
+            <!-- Tab Navigasi: Pencatatan Harian vs Riwayat & Mutasi Rekening -->
+            <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200/90 grid grid-cols-2 gap-2">
+                <button type="button" id="nav-tab-pencatatan" onclick="switchStage2Tab('pencatatan')"
+                    class="main-tab-active py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-pen-clip pointer-events-none"></i>
+                    <span class="pointer-events-none">Pencatatan Harian</span>
+                </button>
+                <button type="button" id="nav-tab-mutasi" onclick="switchStage2Tab('mutasi')"
+                    class="main-tab-inactive py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-invoice-dollar pointer-events-none"></i>
+                    <span class="pointer-events-none">Riwayat & Mutasi Rekening</span>
+                </button>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- PANEL 1: PENCATATAN HARIAN                                      -->
+            <!-- =============================================================== -->
+            <div id="panel-pencatatan" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Formulir Input Mode (5 kolom) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/90">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <h2 id="entry-panel-title" class="text-base sm:text-lg font-extrabold text-slate-900">Catat Uang Terpakai</h2>
+                        <span id="entry-edit-pill" class="hidden text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">
+                            Mode Edit
+                        </span>
+                    </div>
+
+                    <!-- Switch Tab: Uang Terpakai vs Tidak Terpakai -->
+                    <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1.5 rounded-xl mb-5">
+                        <button type="button" id="mode-tab-used" onclick="setModeTab('used')"
+                            class="py-2.5 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition bg-brand-600 text-white shadow-sm">
+                            <i class="fa-solid fa-receipt pointer-events-none"></i>
+                            <span class="pointer-events-none">Uang Terpakai</span>
+                        </button>
+                        <button type="button" id="mode-tab-unused" onclick="setModeTab('unused')"
+                            class="py-2.5 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-circle-check pointer-events-none"></i>
+                            <span class="pointer-events-none">Tidak Terpakai</span>
+                        </button>
+                    </div>
+
+                    <!-- Form Mode Uang Terpakai -->
+                    <form id="form-used-expense" onsubmit="handleSaveUsedExpense(event)" class="space-y-4">
+                        <input type="hidden" id="edit-expense-id" value="">
+
+                        <div>
+                            <label for="used-amount" class="block text-xs font-bold text-slate-700 mb-1">Nominal Pengeluaran (Rp)</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">Rp</span>
+                                <input type="text" id="used-amount" inputmode="numeric" placeholder="0" required
+                                    oninput="formatRupiahField(this)"
+                                    class="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-2.5 text-base font-extrabold text-slate-900 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="used-category" class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+                                <select id="used-category"
+                                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    <option value="Makan & Minum Kerja">Makan & Minum Kerja</option>
+                                    <option value="Bensin/Transportasi">Bensin/Transportasi</option>
+                                    <option value="Kebutuhan Anak">Kebutuhan Anak</option>
+                                    <option value="Belanja Rumah Tangga">Belanja Rumah Tangga</option>
+                                    <option value="Tagihan">Tagihan</option>
+                                    <option value="Darurat">Darurat</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="used-method" class="block text-xs font-bold text-slate-700 mb-1">Metode Pembayaran</label>
+                                <select id="used-method"
+                                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    <option value="Tunai">Tunai</option>
+                                    <option value="QRIS">QRIS</option>
+                                    <option value="Transfer">Transfer</option>
+                                    <option value="E-Wallet">E-Wallet</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="used-notes" class="block text-xs font-bold text-slate-700 mb-1">Catatan / Keterangan</label>
+                            <input type="text" id="used-notes" placeholder="Contoh: Makan siang nasi ayam + es teh" required
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+
+                        <div class="flex gap-2 pt-1">
+                            <button type="button" id="cancel-used-edit-btn" onclick="resetExpenseForms()"
+                                class="hidden px-4 py-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm transition">
+                                Batal
+                            </button>
+                            <button type="submit" id="save-used-btn"
+                                class="flex-1 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold py-3 px-4 rounded-xl shadow-sm transition text-sm">
+                                Simpan & Buka Laporan WA
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Form Mode Tidak Terpakai (Rp 0) - Alasan Cepat Tersusun Vertikal -->
+                    <form id="form-unused-day" onsubmit="handleSaveUnusedDay(event)" class="hidden space-y-4">
+                        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+                            <p class="text-xs font-extrabold">Status Hari Ini: Tidak Terpakai / Utuh (Rp 0)</p>
+                            <p class="text-[11px] text-emerald-800/90 mt-0.5">Uang pegangan tetap utuh dan tidak ada pengurangan saldo.</p>
+                        </div>
+
+                        <div>
+                            <span class="block text-xs font-bold text-slate-700 mb-1.5">Pilihan Alasan Cepat (Vertikal)</span>
+                            <div id="vertical-reasons-container" class="flex flex-col gap-2">
+                                <button type="button" onclick="pickUnusedReason('Bekal dari rumah')"
+                                    class="vertical-reason-btn w-full text-left px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:border-brand-400 hover:bg-brand-50/70 text-xs sm:text-sm font-bold text-slate-700 flex items-center justify-between gap-2 transition active:scale-[0.99]">
+                                    <span class="pointer-events-none">Bekal dari rumah</span>
+                                    <i class="fa-solid fa-check text-xs opacity-0 reason-check pointer-events-none"></i>
+                                </button>
+                                <button type="button" onclick="pickUnusedReason('Hari libur / di rumah saja')"
+                                    class="vertical-reason-btn w-full text-left px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:border-brand-400 hover:bg-brand-50/70 text-xs sm:text-sm font-bold text-slate-700 flex items-center justify-between gap-2 transition active:scale-[0.99]">
+                                    <span class="pointer-events-none">Hari libur / di rumah saja</span>
+                                    <i class="fa-solid fa-check text-xs opacity-0 reason-check pointer-events-none"></i>
+                                </button>
+                                <button type="button" onclick="pickUnusedReason('Makan ditraktir kantor / rekan kerja')"
+                                    class="vertical-reason-btn w-full text-left px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:border-brand-400 hover:bg-brand-50/70 text-xs sm:text-sm font-bold text-slate-700 flex items-center justify-between gap-2 transition active:scale-[0.99]">
+                                    <span class="pointer-events-none">Makan ditraktir kantor / rekan kerja</span>
+                                    <i class="fa-solid fa-check text-xs opacity-0 reason-check pointer-events-none"></i>
+                                </button>
+                                <button type="button" onclick="pickUnusedReason('Tidak keluar rumah')"
+                                    class="vertical-reason-btn w-full text-left px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:border-brand-400 hover:bg-brand-50/70 text-xs sm:text-sm font-bold text-slate-700 flex items-center justify-between gap-2 transition active:scale-[0.99]">
+                                    <span class="pointer-events-none">Tidak keluar rumah</span>
+                                    <i class="fa-solid fa-check text-xs opacity-0 reason-check pointer-events-none"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="unused-reason-input" class="block text-xs font-bold text-slate-700 mb-1">Alasan Terpilih</label>
+                            <input type="text" id="unused-reason-input" required value="Bekal dari rumah"
+                                oninput="highlightMatchingReasonBtn(this.value)"
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+
+                        <div>
+                            <label for="unused-extra-note" class="block text-xs font-bold text-slate-700 mb-1">Keterangan Tambahan <span class="text-slate-400 font-normal">(opsional)</span></label>
+                            <input type="text" id="unused-extra-note" placeholder="Contoh: Dibayari makan siang"
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+
+                        <button type="submit"
+                            class="w-full bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold py-3 px-4 rounded-xl shadow-sm transition text-sm">
+                            Simpan & Buka Laporan WA (Rp 0)
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Daftar Aktivitas Hari Ini (7 kolom) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/90">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Aktivitas Tanggal Ini</h2>
+                            <p class="text-xs text-slate-500">Saldo awal, top up, uang terpakai, dan catatan tidak terpakai</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="openWaReportPopup()"
+                                class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-brand-900 border border-emerald-200 font-bold px-3 py-1.5 rounded-xl text-xs transition active:scale-95">
+                                <i class="fa-brands fa-whatsapp text-emerald-600 pointer-events-none"></i>
+                                <span class="pointer-events-none">Laporan WA</span>
+                            </button>
+                            <span id="day-activity-count" class="text-xs font-bold bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl">0 Item</span>
+                        </div>
+                    </div>
+
+                    <div id="day-activity-list" class="space-y-3"></div>
+
+                    <div id="day-activity-empty" class="hidden py-10 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-regular fa-folder-open text-xl"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-700">Belum ada transaksi di tanggal ini</p>
+                        <p class="text-xs text-slate-500 mt-1">Gunakan formulir di samping untuk mencatat Uang Terpakai atau Tidak Terpakai.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- PANEL 2: RIWAYAT & MUTASI REKENING                              -->
+            <!-- =============================================================== -->
+            <div id="panel-mutasi" class="hidden space-y-6">
+                <!-- Rekap Harian -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/90">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Rekap Saldo Harian</h2>
+                            <p class="text-xs text-slate-500">Ringkasan saldo awal, top up, pengeluaran terpakai, saldo akhir & teruskan ke hari berikutnya</p>
+                        </div>
+                        <button type="button" onclick="exportMutationsCSV()"
+                            class="inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition self-start sm:self-auto">
+                            <i class="fa-solid fa-file-csv pointer-events-none"></i>
+                            <span class="pointer-events-none">Export CSV</span>
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[680px]">
+                            <thead>
+                                <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3 px-3 rounded-tl-xl">Tanggal</th>
+                                    <th class="py-3 px-3 text-right">Saldo Awal</th>
+                                    <th class="py-3 px-3 text-right">Top Up</th>
+                                    <th class="py-3 px-3 text-right">Terpakai</th>
+                                    <th class="py-3 px-3 text-right">Saldo Akhir</th>
+                                    <th class="py-3 px-3 rounded-tr-xl">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="daily-rekap-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                        </table>
+                    </div>
+                    <div id="daily-rekap-empty" class="hidden py-8 text-center text-xs text-slate-500">
+                        Belum ada data rekap harian.
+                    </div>
+                </div>
+
+                <!-- Tabel Mutasi Rekening Kronologis -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/90">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Mutasi Rekening Kronologis</h2>
+                            <p class="text-xs text-slate-500">Urutan transaksi lengkap dengan jenis mutasi dan saldo berjalan</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label for="mutation-type-filter" class="text-xs font-bold text-slate-600">Jenis:</label>
+                            <select id="mutation-type-filter" onchange="renderHistoryAndMutations()"
+                                class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <option value="ALL">Semua Jenis</option>
+                                <option value="SALDO AWAL">SALDO AWAL</option>
+                                <option value="TOP UP">TOP UP</option>
+                                <option value="KELUAR / TERPAKAI">KELUAR / TERPAKAI</option>
+                                <option value="TIDAK TERPAKAI">TIDAK TERPAKAI</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[740px]">
+                            <thead>
+                                <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3 px-3 rounded-tl-xl">Tanggal / Waktu</th>
+                                    <th class="py-3 px-3">Jenis Transaksi</th>
+                                    <th class="py-3 px-3">Keterangan</th>
+                                    <th class="py-3 px-3 text-right">Nominal</th>
+                                    <th class="py-3 px-3 text-right rounded-tr-xl">Saldo Berjalan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mutations-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                        </table>
+                    </div>
+                    <div id="mutations-empty" class="hidden py-8 text-center text-xs text-slate-500">
+                        Belum ada mutasi transaksi.
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP MODAL: LAPORAN WHATSAPP KE ISTRI                               -->
+    <!-- ===================================================================== -->
+    <div id="wa-popup-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-emerald-600 text-xl"></i>
+                    <span>Laporan WhatsApp ke Istri</span>
+                </h3>
+                <button type="button" onclick="closePopup('wa-popup-modal')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg pointer-events-none"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-3">
+                Catatan harian tersimpan. Kirim langsung ke WhatsApp istri atau salin teks laporan di bawah ini.
+            </p>
+
+            <!-- Pratinjau Teks Laporan -->
+            <textarea id="wa-popup-textarea" rows="13" readonly
+                class="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs font-mono text-slate-800 focus:outline-none leading-relaxed"></textarea>
+
+            <!-- Pengaturan Nomor WA Istri -->
+            <div class="mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <label for="wife-phone-input" class="block text-[11px] font-bold text-slate-600 mb-1">
+                    Nomor WA Istri (Aktif: <span id="wife-phone-active-text" class="font-mono text-brand-800">089523276059</span>)
+                </label>
+                <div class="flex items-center gap-2">
+                    <input type="tel" id="wife-phone-input" placeholder="089523276059"
+                        class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <button type="button" onclick="saveWifeWaPhone()"
+                        class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-3 py-2 rounded-xl text-xs transition active:scale-95">
+                        Simpan No.
+                    </button>
+                </div>
+            </div>
+
+            <!-- Aksi Tombol di Pop-up -->
+            <div class="flex flex-col sm:flex-row gap-2 mt-4">
+                <a id="wa-popup-send-btn" href="#" target="_blank" rel="noopener noreferrer" onclick="refreshWaLinkBeforeOpen(event)"
+                    class="flex-1 inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm shadow-sm transition">
+                    <i class="fa-brands fa-whatsapp text-base pointer-events-none"></i>
+                    <span class="pointer-events-none">Kirim WA Istri</span>
+                </a>
+                <button type="button" onclick="copyWaReportText()"
+                    class="flex-1 inline-flex items-center justify-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-brand-900 border border-emerald-200 font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition">
+                    <i class="fa-regular fa-copy text-brand-700 pointer-events-none"></i>
+                    <span class="pointer-events-none">Salin Teks Laporan</span>
+                </button>
+                <button type="button" onclick="closePopup('wa-popup-modal')"
+                    class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP MODAL: TOP UP SALDO                                            -->
+    <!-- ===================================================================== -->
+    <div id="topup-popup-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-plus text-sky-600 text-xl"></i>
+                    <span>Top Up Saldo / Sumber Dana</span>
+                </h3>
+                <button type="button" onclick="closePopup('topup-popup-modal')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg pointer-events-none"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">
+                Menambah saldo pada tanggal <strong id="topup-target-date" class="text-slate-700">-</strong> sebagai mutasi <strong>TOP UP</strong>.
+            </p>
+
+            <form id="topup-form" onsubmit="handleSaveTopUp(event)" class="space-y-4">
+                <div>
+                    <label for="topup-amount" class="block text-xs font-bold text-slate-700 mb-1">Nominal Top Up (Rp)</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">Rp</span>
+                        <input type="text" id="topup-amount" inputmode="numeric" placeholder="0" required
+                            oninput="formatRupiahField(this)"
+                            class="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-2.5 text-base font-extrabold text-slate-900 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <button type="button" onclick="setTopUpQuick(25000)" class="text-[11px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 px-2.5 py-1 rounded-lg transition">25.000</button>
+                        <button type="button" onclick="setTopUpQuick(50000)" class="text-[11px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 px-2.5 py-1 rounded-lg transition">50.000</button>
+                        <button type="button" onclick="setTopUpQuick(100000)" class="text-[11px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 px-2.5 py-1 rounded-lg transition">100.000</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="topup-source" class="block text-xs font-bold text-slate-700 mb-1">Sumber Dana Top Up</label>
+                    <select id="topup-source"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <option value="Dikasih istri pagi ini">Dikasih istri pagi ini</option>
+                        <option value="Sisa hari sebelumnya">Sisa hari sebelumnya</option>
+                        <option value="Kas / dompet pribadi">Kas / dompet pribadi</option>
+                        <option value="Transfer">Transfer</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="topup-note" class="block text-xs font-bold text-slate-700 mb-1">Keterangan <span class="text-slate-400 font-normal">(opsional)</span></label>
+                    <input type="text" id="topup-note" placeholder="Contoh: Tambahan bensin / makan siang"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closePopup('topup-popup-modal')" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-sky-600 hover:bg-sky-700 transition">Simpan Top Up</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP MODAL: DATA, BACKUP JSON, RESTORE, CSV & RESET                 -->
+    <!-- ===================================================================== -->
+    <div id="data-popup-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-database text-brand-600"></i>
+                    <span>Kelola Data & Cadangan</span>
+                </h3>
+                <button type="button" onclick="closePopup('data-popup-modal')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg pointer-events-none"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Seluruh data tersimpan otomatis di browser. Anda dapat mengunduh backup JSON, memulihkan data, mengekspor CSV, atau mereset data.</p>
+
+            <div class="space-y-2.5">
+                <button type="button" onclick="exportBackupJSON()"
+                    class="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 transition text-left">
+                    <div>
+                        <div class="text-sm font-bold text-slate-800">Backup JSON</div>
+                        <div class="text-xs text-slate-500">Simpan cadangan saldo awal, top up & transaksi</div>
+                    </div>
+                    <i class="fa-solid fa-download text-brand-600 pointer-events-none"></i>
+                </button>
+
+                <label class="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/40 transition cursor-pointer">
+                    <div>
+                        <div class="text-sm font-bold text-slate-800">Restore JSON</div>
+                        <div class="text-xs text-slate-500">Pulihkan data dari berkas JSON</div>
+                    </div>
+                    <i class="fa-solid fa-upload text-sky-600 pointer-events-none"></i>
+                    <input type="file" id="restore-json-input" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                </label>
+
+                <button type="button" onclick="exportMutationsCSV()"
+                    class="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition text-left">
+                    <div>
+                        <div class="text-sm font-bold text-slate-800">Export CSV Mutasi</div>
+                        <div class="text-xs text-slate-500">Unduh mutasi rekening ke berkas CSV</div>
+                    </div>
+                    <i class="fa-solid fa-file-csv text-emerald-700 pointer-events-none"></i>
+                </button>
+
+                <button type="button" onclick="loadSampleMutationDemo()"
+                    class="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 transition text-left">
+                    <div>
+                        <div class="text-sm font-bold text-slate-800">Muat Contoh Mutasi (100 rb -> 90 rb)</div>
+                        <div class="text-xs text-slate-500">Contoh saldo 100 ribu, terpakai 10 ribu, lanjut 90 ribu</div>
+                    </div>
+                    <i class="fa-solid fa-sparkles text-amber-600 pointer-events-none"></i>
+                </button>
+
+                <button type="button" onclick="resetAllAppData()"
+                    class="w-full flex items-center justify-between p-3.5 rounded-2xl border border-rose-200 hover:bg-rose-50 transition text-left">
+                    <div>
+                        <div class="text-sm font-bold text-rose-700">Reset Semua Data</div>
+                        <div class="text-xs text-rose-500">Hapus seluruh catatan dan kembali ke awal</div>
+                    </div>
+                    <i class="fa-solid fa-trash-can text-rose-600 pointer-events-none"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP MODAL: KONFIRMASI HAPUS ITEM                                   -->
+    <!-- ===================================================================== -->
+    <div id="confirm-delete-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+                <i class="fa-solid fa-trash-can text-xl"></i>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900">Hapus Transaksi Ini?</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-5">Saldo sisa dan mutasi berjalan akan diperbarui otomatis.</p>
+            <div class="flex gap-2">
+                <button type="button" onclick="closePopup('confirm-delete-modal')" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                <button type="button" id="confirm-delete-action-btn" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =================================================================
+            // 1. KONSTANTA & STATE APLIKASI
+            // =================================================================
+            const KEY_BALANCES = 'jurnal_ayah_keluarga_balances_v2';
+            const KEY_TRANSACTIONS = 'jurnal_ayah_keluarga_tx_v2';
+            const KEY_WIFE_WA = 'jurnal_ayah_keluarga_wa_v2';
+            const DEFAULT_WA_PHONE = '089523276059';
+
+            const memoryStore = {};
+            let balancesByDate = {}; // { "YYYY-MM-DD": { amount: number, source: string, createdAt: string } }
+            let transactions = [];   // { id, date, type: 'expense'|'topup'|'unused', amount, category, method, source, description, reason, createdAt }
+            let wifeWaPhone = DEFAULT_WA_PHONE;
+
+            let selectedDate = '';
+            let editingStage1 = false;
+            let activeModeTab = 'used'; // 'used' | 'unused'
+            let activeStage2Tab = 'pencatatan'; // 'pencatatan' | 'mutasi'
+            let pendingDeleteTxId = null;
+            let detectedCarryover = null;
+
+            // =================================================================
+            // 2. PENYIMPANAN LOKAL AMAN (WITH SAFE TRY/CATCH & MEMORY FALLBACK)
+            // =================================================================
+            function readStorageSafe(key) {
+                try {
+                    if (window.localStorage) {
+                        return window.localStorage.getItem(key);
+                    }
+                } catch (err) {
+                    console.warn('Baca localStorage gagal, pakai memori:', err);
+                }
+                return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+            }
+
+            function writeStorageSafe(key, value) {
+                memoryStore[key] = value;
+                try {
+                    if (window.localStorage) {
+                        window.localStorage.setItem(key, value);
+                    }
+                } catch (err) {
+                    console.warn('Tulis localStorage gagal, tersimpan di memori:', err);
+                }
+            }
+
+            function removeStorageSafe(key) {
+                delete memoryStore[key];
+                try {
+                    if (window.localStorage) {
+                        window.localStorage.removeItem(key);
+                    }
+                } catch (err) {
+                    console.warn('Hapus localStorage gagal:', err);
+                }
+            }
+
+            function loadAllState() {
+                try {
+                    const savedWa = readStorageSafe(KEY_WIFE_WA);
+                    wifeWaPhone = (savedWa && String(savedWa).trim()) ? String(savedWa).trim() : DEFAULT_WA_PHONE;
+
+                    const savedBal = readStorageSafe(KEY_BALANCES);
+                    if (savedBal) {
+                        const parsed = JSON.parse(savedBal);
+                        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                            balancesByDate = parsed;
+                        }
+                    }
+
+                    const savedTx = readStorageSafe(KEY_TRANSACTIONS);
+                    if (savedTx) {
+                        const parsedTx = JSON.parse(savedTx);
+                        if (Array.isArray(parsedTx)) {
+                            transactions = parsedTx;
+                        }
+                    }
+                } catch (err) {
+                    console.error('Gagal memuat state:', err);
+                    balancesByDate = {};
+                    transactions = [];
+                    wifeWaPhone = DEFAULT_WA_PHONE;
+                }
+            }
+
+            function saveAllState() {
+                writeStorageSafe(KEY_BALANCES, JSON.stringify(balancesByDate));
+                writeStorageSafe(KEY_TRANSACTIONS, JSON.stringify(transactions));
+                writeStorageSafe(KEY_WIFE_WA, wifeWaPhone);
+            }
+
+            // =================================================================
+            // 3. UTILITAS FORMAT, TANGGAL & KEAMANAN DOM
+            // =================================================================
+            function getTodayLocalISO() {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const d = String(now.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            function addDaysLocalISO(isoDate, deltaDays) {
+                const parts = String(isoDate || getTodayLocalISO()).split('-').map(Number);
+                const dt = new Date(parts[0], (parts[1] || 1) - 1, (parts[2] || 1) + Number(deltaDays || 0));
+                return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+            }
+
+            function formatFullDateID(isoDate) {
+                if (!isoDate) return '-';
+                const parts = String(isoDate).split('-').map(Number);
+                const dt = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+                return dt.toLocaleDateString('id-ID', {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+            }
+
+            function formatCompactDateID(isoDate) {
+                if (!isoDate) return '-';
+                const parts = String(isoDate).split('-').map(Number);
+                const dt = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+                return dt.toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            }
+
+            function formatClockHM(isoTimestamp) {
+                if (!isoTimestamp) return '--:--';
+                const dt = new Date(isoTimestamp);
+                if (isNaN(dt.getTime())) return '--:--';
+                return dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function formatDotNumber(num) {
+                const rounded = Math.round(Number(num) || 0);
+                return Math.abs(rounded).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            }
+
+            function formatRupiahText(num) {
+                const rounded = Math.round(Number(num) || 0);
+                return `${rounded < 0 ? '-' : ''}Rp ${formatDotNumber(rounded)}`;
+            }
+
+            function formatRupiahField(inputEl) {
+                if (!inputEl) return;
+                const digits = String(inputEl.value || '').replace(/\D/g, '');
+                inputEl.value = digits ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+            }
+
+            function parseRupiahNumber(rawVal) {
+                const digits = String(rawVal || '').replace(/\D/g, '');
+                return digits ? parseInt(digits, 10) : 0;
+            }
+
+            function escapeHtml(text) {
+                const span = document.createElement('span');
+                span.textContent = text == null ? '' : String(text);
+                return span.innerHTML;
+            }
+
+            function setTextSafe(id, text) {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            }
+
+            function showToast(msg, variant = 'info') {
+                try {
+                    const container = document.getElementById('toast-container');
+                    if (!container) return;
+
+                    const palette = {
+                        success: 'bg-brand-800 text-white border-brand-600',
+                        error: 'bg-rose-700 text-white border-rose-500',
+                        info: 'bg-slate-800 text-white border-slate-600'
+                    };
+
+                    const toast = document.createElement('div');
+                    toast.className = `px-4 py-3 rounded-2xl border shadow-lg text-xs font-bold flex items-center gap-2 transition ${palette[variant] || palette.info}`;
+                    toast.innerHTML = `<i class="fa-solid fa-circle-info shrink-0"></i><span>${escapeHtml(msg)}</span>`;
+                    container.appendChild(toast);
+
+                    setTimeout(() => {
+                        toast.style.opacity = '0';
+                        toast.style.transform = 'translateY(-6px)';
+                        setTimeout(() => toast.remove(), 220);
+                    }, 2800);
+                } catch (err) {
+                    console.warn('Toast error:', err);
+                }
+            }
+
+            // =================================================================
+            // 4. LOGIKA PERHITUNGAN HARIAN, CARRY-OVER & MUTASI REKENING
+            // =================================================================
+            function getAllRecordedDates() {
+                const dateSet = new Set([
+                    ...Object.keys(balancesByDate),
+                    ...transactions.map(tx => tx && tx.date).filter(Boolean)
+                ]);
+                return Array.from(dateSet).sort((a, b) => a.localeCompare(b));
+            }
+
+            function getDaySummary(dateIso) {
+                const balObj = Object.prototype.hasOwnProperty.call(balancesByDate, dateIso)
+                    ? balancesByDate[dateIso]
+                    : null;
+                const initialBalance = balObj ? (Number(balObj.amount) || 0) : 0;
+
+                const dayTx = transactions
+                    .filter(tx => tx && tx.date === dateIso)
+                    .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+
+                const topupItems = dayTx.filter(tx => tx.type === 'topup');
+                const expenseItems = dayTx.filter(tx => tx.type === 'expense');
+                const unusedItems = dayTx.filter(tx => tx.type === 'unused');
+
+                const totalTopUp = topupItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+                const totalSpent = expenseItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+                const endingBalance = initialBalance + totalTopUp - totalSpent;
+
+                return {
+                    date: dateIso,
+                    hasInitial: !!balObj,
+                    source: balObj ? (balObj.source || 'Dikasih istri pagi ini') : 'Belum diisi',
+                    createdAt: balObj ? balObj.createdAt : null,
+                    initialBalance,
+                    totalTopUp,
+                    totalSpent,
+                    endingBalance,
+                    topupItems,
+                    expenseItems,
+                    unusedItems,
+                    allTx: dayTx
+                };
+            }
+
+            function findPreviousDayCarryover(targetDate) {
+                const earlierDates = getAllRecordedDates().filter(d => d < targetDate);
+                if (earlierDates.length === 0) return null;
+                const prevDate = earlierDates[earlierDates.length - 1];
+                const prevSummary = getDaySummary(prevDate);
+                if (!prevSummary.hasInitial && prevSummary.allTx.length === 0) return null;
+                return {
+                    fromDate: prevDate,
+                    amount: Math.max(0, prevSummary.endingBalance)
+                };
+            }
+
+            function buildLedgerRows() {
+                const orderedDates = getAllRecordedDates();
+                const ledger = [];
+                let runningBal = 0;
+
+                orderedDates.forEach(dateIso => {
+                    const s = getDaySummary(dateIso);
+
+                    if (s.hasInitial) {
+                        runningBal = s.initialBalance;
+                        ledger.push({
+                            id: `init-${dateIso}`,
+                            date: dateIso,
+                            time: formatClockHM(s.createdAt),
+                            kind: 'SALDO AWAL',
+                            description: s.source,
+                            signedAmount: s.initialBalance,
+                            absAmount: s.initialBalance,
+                            balanceAfter: runningBal
+                        });
+                    }
+
+                    s.allTx.forEach(tx => {
+                        if (tx.type === 'topup') {
+                            const amt = Number(tx.amount) || 0;
+                            runningBal += amt;
+                            ledger.push({
+                                id: tx.id,
+                                date: dateIso,
+                                time: formatClockHM(tx.createdAt),
+                                kind: 'TOP UP',
+                                description: `${tx.source || 'Top Up'}${tx.description ? ' — ' + tx.description : ''}`,
+                                signedAmount: amt,
+                                absAmount: amt,
+                                balanceAfter: runningBal
+                            });
+                        } else if (tx.type === 'expense') {
+                            const amt = Number(tx.amount) || 0;
+                            runningBal -= amt;
+                            ledger.push({
+                                id: tx.id,
+                                date: dateIso,
+                                time: formatClockHM(tx.createdAt),
+                                kind: 'KELUAR / TERPAKAI',
+                                description: `${tx.category || 'Lainnya'} (${tx.method || 'Tunai'}) — ${tx.description || '-'}`,
+                                signedAmount: -amt,
+                                absAmount: amt,
+                                balanceAfter: runningBal
+                            });
+                        } else if (tx.type === 'unused') {
+                            const reasonStr = tx.reason || 'Bekal dari rumah';
+                            const noteStr = tx.description ? ` — ${tx.description}` : '';
+                            ledger.push({
+                                id: tx.id,
+                                date: dateIso,
+                                time: formatClockHM(tx.createdAt),
+                                kind: 'TIDAK TERPAKAI',
+                                description: `${reasonStr}${noteStr}`,
+                                signedAmount: 0,
+                                absAmount: 0,
+                                balanceAfter: runningBal
+                            });
+                        }
+                    });
+                });
+
+                return ledger.reverse();
+            }
+
+            // =================================================================
+            // 5. NAVIGASI TAHAP 1 & TAHAP 2
+            // =================================================================
+            function syncStageView(dateIso) {
+                selectedDate = dateIso || getTodayLocalISO();
+                const exists = Object.prototype.hasOwnProperty.call(balancesByDate, selectedDate);
+                if (exists && !editingStage1) {
+                    showStage2();
+                } else {
+                    showStage1(exists ? balancesByDate[selectedDate] : null);
+                }
+            }
+
+            function showStage1(existingBal = null) {
+                const s1 = document.getElementById('stage-1-section');
+                const s2 = document.getElementById('stage-2-section');
+                const logoutBtn = document.getElementById('logout-btn');
+
+                if (s1) s1.classList.remove('hidden');
+                if (s2) s2.classList.add('hidden');
+                if (logoutBtn) {
+                    logoutBtn.classList.add('hidden');
+                    logoutBtn.classList.remove('inline-flex');
+                }
+                setTextSafe('header-stage-label', 'Tahap 1: Saldo Awal');
+
+                const dateInput = document.getElementById('stage1-date');
+                if (dateInput) dateInput.value = selectedDate;
+
+                const carryBanner = document.getElementById('carryover-banner');
+                detectedCarryover = findPreviousDayCarryover(selectedDate);
+
+                const amtInput = document.getElementById('stage1-amount');
+                const srcSelect = document.getElementById('stage1-source');
+                const cancelBtn = document.getElementById('stage1-cancel-btn');
+
+                if (!existingBal && detectedCarryover && detectedCarryover.amount > 0) {
+                    if (carryBanner) carryBanner.classList.remove('hidden');
+                    setTextSafe(
+                        'carryover-heading',
+                        `Sisa saldo dari ${formatCompactDateID(detectedCarryover.fromDate)}: ${formatRupiahText(detectedCarryover.amount)}`
+                    );
+                    setTextSafe(
+                        'carryover-subtext',
+                        'Klik "Pakai Sisa" untuk melanjutkan saldo akhir kemarin ke tanggal ini.'
+                    );
+                    if (amtInput && !amtInput.value) {
+                        amtInput.value = formatDotNumber(detectedCarryover.amount);
+                    }
+                    if (srcSelect) {
+                        ensureSelectOption(srcSelect, 'Sisa hari sebelumnya');
+                        srcSelect.value = 'Sisa hari sebelumnya';
+                    }
+                    if (cancelBtn) cancelBtn.classList.add('hidden');
+                } else if (existingBal) {
+                    if (carryBanner) carryBanner.classList.add('hidden');
+                    if (amtInput) amtInput.value = formatDotNumber(existingBal.amount);
+                    if (srcSelect) {
+                        ensureSelectOption(srcSelect, existingBal.source || 'Dikasih istri pagi ini');
+                        srcSelect.value = existingBal.source || 'Dikasih istri pagi ini';
+                    }
+                    if (cancelBtn) cancelBtn.classList.remove('hidden');
+                } else {
+                    if (carryBanner) carryBanner.classList.add('hidden');
+                    if (amtInput) amtInput.value = '';
+                    if (srcSelect) srcSelect.value = 'Dikasih istri pagi ini';
+                    if (cancelBtn) cancelBtn.classList.add('hidden');
+                }
+            }
+
+            function ensureSelectOption(selectEl, valText) {
+                if (!selectEl || !valText) return;
+                const found = Array.from(selectEl.options).some(opt => opt.value === valText);
+                if (!found) {
+                    const opt = document.createElement('option');
+                    opt.value = valText;
+                    opt.textContent = valText;
+                    selectEl.appendChild(opt);
+                }
+            }
+
+            function applyCarryoverToStage1() {
+                if (!detectedCarryover) return;
+                const amtInput = document.getElementById('stage1-amount');
+                const srcSelect = document.getElementById('stage1-source');
+                if (amtInput) amtInput.value = formatDotNumber(detectedCarryover.amount);
+                if (srcSelect) {
+                    ensureSelectOption(srcSelect, 'Sisa hari sebelumnya');
+                    srcSelect.value = 'Sisa hari sebelumnya';
+                }
+                showToast(`Sisa saldo ${formatRupiahText(detectedCarryover.amount)} diisikan.`, 'info');
+            }
+
+            function onStage1DateChanged() {
+                const dateInput = document.getElementById('stage1-date');
+                if (!dateInput || !dateInput.value) return;
+                editingStage1 = false;
+                const amtInput = document.getElementById('stage1-amount');
+                if (amtInput) amtInput.value = '';
+                syncStageView(dateInput.value);
+            }
+
+            function setStage1QuickAmount(amount) {
+                const amtInput = document.getElementById('stage1-amount');
+                if (!amtInput) return;
+                amtInput.value = formatDotNumber(amount);
+                amtInput.focus();
+            }
+
+            function editCurrentDayInitialBalance() {
+                editingStage1 = true;
+                showStage1(balancesByDate[selectedDate] || null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function cancelEditStage1() {
+                editingStage1 = false;
+                showStage2();
+            }
+
+            function logoutToStage1() {
+                resetExpenseForms();
+                editingStage1 = true;
+                showStage1(balancesByDate[selectedDate] || null);
+                showToast('Kembali ke Login Saldo Awal (Tahap 1).', 'info');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function submitStage1(event) {
+                event.preventDefault();
+                try {
+                    const dateVal = document.getElementById('stage1-date')?.value || '';
+                    const amtVal = parseRupiahNumber(document.getElementById('stage1-amount')?.value || '');
+                    const sourceVal = (document.getElementById('stage1-source')?.value || 'Dikasih istri pagi ini').trim();
+
+                    if (!dateVal) {
+                        showToast('Tanggal wajib dipilih.', 'error');
+                        return;
+                    }
+                    if (amtVal < 0) {
+                        showToast('Saldo awal tidak boleh kurang dari 0.', 'error');
+                        return;
+                    }
+
+                    const prevBal = balancesByDate[dateVal];
+                    balancesByDate[dateVal] = {
+                        amount: amtVal,
+                        source: sourceVal || 'Dikasih istri pagi ini',
+                        createdAt: prevBal?.createdAt || new Date().toISOString()
+                    };
+
+                    saveAllState();
+                    selectedDate = dateVal;
+                    editingStage1 = false;
+                    showStage2();
+                    showToast(`Saldo awal ${formatRupiahText(amtVal)} tersimpan.`, 'success');
+                } catch (err) {
+                    console.error('Error simpan Tahap 1:', err);
+                    showToast('Gagal menyimpan saldo awal.', 'error');
+                }
+            }
+
+            function showStage2() {
+                const s1 = document.getElementById('stage-1-section');
+                const s2 = document.getElementById('stage-2-section');
+                const logoutBtn = document.getElementById('logout-btn');
+
+                if (s1) s1.classList.add('hidden');
+                if (s2) s2.classList.remove('hidden');
+                if (logoutBtn) {
+                    logoutBtn.classList.remove('hidden');
+                    logoutBtn.classList.add('inline-flex');
+                }
+                setTextSafe('header-stage-label', 'Tahap 2: Pencatatan & Mutasi');
+
+                const d2Input = document.getElementById('stage2-date');
+                if (d2Input) d2Input.value = selectedDate;
+                setTextSafe('stage2-date-label', formatFullDateID(selectedDate));
+
+                renderStage2All();
+            }
+
+            function onStage2DateChanged(newDate) {
+                if (!newDate) return;
+                selectedDate = newDate;
+                editingStage1 = false;
+                resetExpenseForms();
+                syncStageView(selectedDate);
+            }
+
+            function stepStage2Date(delta) {
+                const nextIso = addDaysLocalISO(selectedDate, delta);
+                onStage2DateChanged(nextIso);
+            }
+
+            function switchStage2Tab(tabName) {
+                activeStage2Tab = tabName;
+                const tabCatat = document.getElementById('nav-tab-pencatatan');
+                const tabMutasi = document.getElementById('nav-tab-mutasi');
+                const panelCatat = document.getElementById('panel-pencatatan');
+                const panelMutasi = document.getElementById('panel-mutasi');
+
+                if (tabName === 'mutasi') {
+                    if (tabMutasi) {
+                        tabMutasi.classList.remove('main-tab-inactive');
+                        tabMutasi.classList.add('main-tab-active');
+                    }
+                    if (tabCatat) {
+                        tabCatat.classList.remove('main-tab-active');
+                        tabCatat.classList.add('main-tab-inactive');
+                    }
+                    if (panelCatat) panelCatat.classList.add('hidden');
+                    if (panelMutasi) panelMutasi.classList.remove('hidden');
+                    renderHistoryAndMutations();
+                } else {
+                    if (tabCatat) {
+                        tabCatat.classList.remove('main-tab-inactive');
+                        tabCatat.classList.add('main-tab-active');
+                    }
+                    if (tabMutasi) {
+                        tabMutasi.classList.remove('main-tab-active');
+                        tabMutasi.classList.add('main-tab-inactive');
+                    }
+                    if (panelMutasi) panelMutasi.classList.add('hidden');
+                    if (panelCatat) panelCatat.classList.remove('hidden');
+                    renderDayActivityList();
+                }
+            }
+
+            // =================================================================
+            // 6. RINGKASAN METRIK, MODE PENCATATAN & DAFTAR AKTIVITAS HARIAN
+            // =================================================================
+            function renderStage2All() {
+                const s = getDaySummary(selectedDate);
+
+                setTextSafe('metric-initial', formatRupiahText(s.initialBalance));
+                setTextSafe('metric-source', `Sumber: ${s.source}`);
+
+                setTextSafe('metric-topup', formatRupiahText(s.totalTopUp));
+                setTextSafe(
+                    'metric-topup-note',
+                    s.topupItems.length > 0 ? `${s.topupItems.length}x top up hari ini` : 'Belum ada top up'
+                );
+
+                setTextSafe('metric-spent', formatRupiahText(s.totalSpent));
+                setTextSafe(
+                    'metric-spent-note',
+                    s.expenseItems.length > 0
+                        ? `${s.expenseItems.length} pengeluaran`
+                        : (s.unusedItems.length > 0 ? 'Tidak terpakai (Rp 0)' : 'Belum ada pengeluaran')
+                );
+
+                setTextSafe('metric-remaining', formatRupiahText(s.endingBalance));
+                const remCard = document.getElementById('metric-remaining-card');
+                const remVal = document.getElementById('metric-remaining');
+                const remNote = document.getElementById('metric-remaining-note');
+
+                if (s.endingBalance <= 0) {
+                    if (remCard) remCard.className = 'bg-gradient-to-br from-rose-50 to-rose-100/80 rounded-2xl p-4 shadow-sm border border-rose-200';
+                    if (remVal) remVal.className = 'text-base sm:text-xl font-extrabold text-rose-800';
+                    if (remNote) {
+                        remNote.className = 'text-[11px] font-bold text-rose-700 mt-1 truncate';
+                        remNote.textContent = 'Saldo habis — silakan Top Up';
+                    }
+                } else {
+                    if (remCard) remCard.className = 'bg-gradient-to-br from-brand-50 to-emerald-100/70 rounded-2xl p-4 shadow-sm border border-brand-200';
+                    if (remVal) remVal.className = 'text-base sm:text-xl font-extrabold text-brand-950';
+                    if (remNote) {
+                        remNote.className = 'text-[11px] font-bold text-brand-800 mt-1 truncate';
+                        remNote.textContent = s.totalSpent === 0 ? 'Saldo aman / utuh' : 'Sisa saldo aktif';
+                    }
+                }
+
+                renderDayActivityList();
+                if (activeStage2Tab === 'mutasi') {
+                    renderHistoryAndMutations();
+                }
+                refreshWaPopupPreview();
+            }
+
+            function setModeTab(mode) {
+                activeModeTab = mode;
+                const tabUsed = document.getElementById('mode-tab-used');
+                const tabUnused = document.getElementById('mode-tab-unused');
+                const formUsed = document.getElementById('form-used-expense');
+                const formUnused = document.getElementById('form-unused-day');
+                const titleEl = document.getElementById('entry-panel-title');
+
+                if (mode === 'unused') {
+                    if (tabUnused) tabUnused.className = 'py-2.5 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition bg-brand-600 text-white shadow-sm';
+                    if (tabUsed) tabUsed.className = 'py-2.5 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition text-slate-600 hover:text-slate-900';
+                    if (formUsed) formUsed.classList.add('hidden');
+                    if (formUnused) formUnused.classList.remove('hidden');
+                    if (titleEl) titleEl.textContent = 'Catat Tidak Terpakai (Rp 0)';
+                    const currentReason = document.getElementById('unused-reason-input')?.value || 'Bekal dari rumah';
+                    highlightMatchingReasonBtn(currentReason);
+                } else {
+                    if (tabUsed) tabUsed.className = 'py-2.5 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition bg-brand-600 text-white shadow-sm';
+                    if (tabUnused) tabUnused.className = 'py-2.5 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition text-slate-600 hover:text-slate-900';
+                    if (formUnused) formUnused.classList.add('hidden');
+                    if (formUsed) formUsed.classList.remove('hidden');
+                    const isEdit = !!(document.getElementById('edit-expense-id')?.value);
+                    if (titleEl) titleEl.textContent = isEdit ? 'Edit Uang Terpakai' : 'Catat Uang Terpakai';
+                }
+            }
+
+            function highlightMatchingReasonBtn(reasonValue) {
+                const target = String(reasonValue || '').trim();
+                const buttons = document.querySelectorAll('.vertical-reason-btn');
+                buttons.forEach(btn => {
+                    const span = btn.querySelector('span');
+                    const checkIcon = btn.querySelector('.reason-check');
+                    const btnText = span ? span.textContent.trim() : btn.textContent.trim();
+                    const matched = btnText === target;
+
+                    btn.className = matched
+                        ? 'vertical-reason-btn w-full text-left px-4 py-2.5 rounded-xl border-2 border-brand-600 bg-brand-600 text-xs sm:text-sm font-extrabold text-white shadow-sm flex items-center justify-between gap-2 transition active:scale-[0.99]'
+                        : 'vertical-reason-btn w-full text-left px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:border-brand-400 hover:bg-brand-50/70 text-xs sm:text-sm font-bold text-slate-700 flex items-center justify-between gap-2 transition active:scale-[0.99]';
+
+                    if (checkIcon) {
+                        checkIcon.className = matched
+                            ? 'fa-solid fa-check text-xs text-white opacity-100 reason-check pointer-events-none'
+                            : 'fa-solid fa-check text-xs opacity-0 reason-check pointer-events-none';
+                    }
+                });
+            }
+
+            function pickUnusedReason(reasonLabel) {
+                const input = document.getElementById('unused-reason-input');
+                if (input) input.value = reasonLabel;
+                highlightMatchingReasonBtn(reasonLabel);
+            }
+
+            function resetExpenseForms() {
+                const editIdEl = document.getElementById('edit-expense-id');
+                const amtEl = document.getElementById('used-amount');
+                const catEl = document.getElementById('used-category');
+                const methEl = document.getElementById('used-method');
+                const noteEl = document.getElementById('used-notes');
+                const reasonEl = document.getElementById('unused-reason-input');
+                const extraNoteEl = document.getElementById('unused-extra-note');
+                const pillEl = document.getElementById('entry-edit-pill');
+                const saveBtnEl = document.getElementById('save-used-btn');
+                const cancelEditEl = document.getElementById('cancel-used-edit-btn');
+
+                if (editIdEl) editIdEl.value = '';
+                if (amtEl) amtEl.value = '';
+                if (catEl) catEl.value = 'Makan & Minum Kerja';
+                if (methEl) methEl.value = 'Tunai';
+                if (noteEl) noteEl.value = '';
+                if (reasonEl) reasonEl.value = 'Bekal dari rumah';
+                if (extraNoteEl) extraNoteEl.value = '';
+                if (pillEl) pillEl.classList.add('hidden');
+                if (saveBtnEl) saveBtnEl.textContent = 'Simpan & Buka Laporan WA';
+                if (cancelEditEl) cancelEditEl.classList.add('hidden');
+
+                highlightMatchingReasonBtn('Bekal dari rumah');
+                setModeTab('used');
+            }
+
+            function handleSaveUsedExpense(event) {
+                event.preventDefault();
+                try {
+                    const editId = document.getElementById('edit-expense-id')?.value || '';
+                    const amount = parseRupiahNumber(document.getElementById('used-amount')?.value || '');
+                    const category = document.getElementById('used-category')?.value || 'Makan & Minum Kerja';
+                    const method = document.getElementById('used-method')?.value || 'Tunai';
+                    const description = (document.getElementById('used-notes')?.value || '').trim();
+
+                    if (amount <= 0) {
+                        showToast('Nominal pengeluaran harus lebih dari Rp 0.', 'error');
+                        return;
+                    }
+                    if (!description) {
+                        showToast('Catatan / keterangan wajib diisi.', 'error');
+                        return;
+                    }
+
+                    if (editId) {
+                        const index = transactions.findIndex(tx => tx.id === editId);
+                        if (index !== -1) {
+                            transactions[index] = {
+                                ...transactions[index],
+                                amount,
+                                category,
+                                method,
+                                description
+                            };
+                        }
+                    } else {
+                        transactions.push({
+                            id: `tx-exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                            date: selectedDate,
+                            type: 'expense',
+                            amount,
+                            category,
+                            method,
+                            description,
+                            createdAt: new Date().toISOString()
+                        });
+                    }
+
+                    saveAllState();
+                    resetExpenseForms();
+                    renderStage2All();
+                    openWaReportPopup();
+                } catch (err) {
+                    console.error('Error simpan uang terpakai:', err);
+                    showToast('Gagal menyimpan pengeluaran.', 'error');
+                }
+            }
+
+            function handleSaveUnusedDay(event) {
+                event.preventDefault();
+                try {
+                    const reason = (document.getElementById('unused-reason-input')?.value || 'Bekal dari rumah').trim();
+                    const note = (document.getElementById('unused-extra-note')?.value || '').trim();
+
+                    transactions.push({
+                        id: `tx-unused-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                        date: selectedDate,
+                        type: 'unused',
+                        amount: 0,
+                        category: 'Tidak Terpakai',
+                        method: '-',
+                        reason,
+                        description: note,
+                        createdAt: new Date().toISOString()
+                    });
+
+                    saveAllState();
+                    resetExpenseForms();
+                    renderStage2All();
+                    openWaReportPopup();
+                } catch (err) {
+                    console.error('Error simpan mode tidak terpakai:', err);
+                    showToast('Gagal menyimpan status tidak terpakai.', 'error');
+                }
+            }
+
+            function editExpenseItem(txId) {
+                const item = transactions.find(tx => tx && tx.id === txId && tx.type === 'expense');
+                if (!item) return;
+
+                switchStage2Tab('pencatatan');
+                const editIdEl = document.getElementById('edit-expense-id');
+                if (editIdEl) editIdEl.value = item.id;
+
+                setModeTab('used');
+
+                const amtEl = document.getElementById('used-amount');
+                const catEl = document.getElementById('used-category');
+                const methEl = document.getElementById('used-method');
+                const noteEl = document.getElementById('used-notes');
+                const pillEl = document.getElementById('entry-edit-pill');
+                const saveBtnEl = document.getElementById('save-used-btn');
+                const cancelEditEl = document.getElementById('cancel-used-edit-btn');
+
+                if (amtEl) amtEl.value = formatDotNumber(item.amount);
+                if (catEl) {
+                    ensureSelectOption(catEl, item.category || 'Lainnya');
+                    catEl.value = item.category || 'Makan & Minum Kerja';
+                }
+                if (methEl) {
+                    ensureSelectOption(methEl, item.method || 'Tunai');
+                    methEl.value = item.method || 'Tunai';
+                }
+                if (noteEl) noteEl.value = item.description || '';
+                if (pillEl) pillEl.classList.remove('hidden');
+                if (saveBtnEl) saveBtnEl.textContent = 'Update & Buka Laporan WA';
+                if (cancelEditEl) cancelEditEl.classList.remove('hidden');
+
+                if (amtEl) amtEl.focus();
+                window.scrollTo({ top: 180, behavior: 'smooth' });
+            }
+
+            function confirmDeleteTransaction(txId) {
+                pendingDeleteTxId = txId;
+                const btn = document.getElementById('confirm-delete-action-btn');
+                if (btn) {
+                    btn.onclick = () => {
+                        if (!pendingDeleteTxId) return;
+                        transactions = transactions.filter(tx => tx && tx.id !== pendingDeleteTxId);
+                        if (document.getElementById('edit-expense-id')?.value === pendingDeleteTxId) {
+                            resetExpenseForms();
+                        }
+                        pendingDeleteTxId = null;
+                        saveAllState();
+                        closePopup('confirm-delete-modal');
+                        renderStage2All();
+                        showToast('Transaksi dihapus.', 'info');
+                    };
+                }
+                const modal = document.getElementById('confirm-delete-modal');
+                if (modal) modal.classList.remove('hidden');
+            }
+
+            function renderDayActivityList() {
+                const s = getDaySummary(selectedDate);
+                const listEl = document.getElementById('day-activity-list');
+                const emptyEl = document.getElementById('day-activity-empty');
+                const countEl = document.getElementById('day-activity-count');
+
+                if (!listEl || !emptyEl) return;
+
+                const totalItems = s.allTx.length + (s.hasInitial ? 1 : 0);
+                if (countEl) countEl.textContent = `${totalItems} Item`;
+
+                if (totalItems === 0) {
+                    listEl.innerHTML = '';
+                    emptyEl.classList.remove('hidden');
+                    return;
+                }
+                emptyEl.classList.add('hidden');
+
+                let html = '';
+
+                if (s.hasInitial) {
+                    html += `
+                        <div class="p-3.5 rounded-2xl border border-amber-200 bg-amber-50/60 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-coins text-sm pointer-events-none"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">SALDO AWAL</span>
+                                        <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(s.source)}</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">Pukul ${escapeHtml(formatClockHM(s.createdAt))}</p>
+                                </div>
+                            </div>
+                            <span class="text-sm font-extrabold text-amber-900 shrink-0">+${formatRupiahText(s.initialBalance)}</span>
+                        </div>
+                    `;
+                }
+
+                s.allTx.forEach(tx => {
+                    if (tx.type === 'topup') {
+                        html += `
+                            <div class="p-3.5 rounded-2xl border border-sky-200 bg-sky-50/50 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-circle-plus text-sm pointer-events-none"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-sky-200 text-sky-900">TOP UP</span>
+                                            <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(tx.source || 'Top Up')}</span>
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(tx.description || 'Penambahan saldo')} • ${escapeHtml(formatClockHM(tx.createdAt))}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="text-sm font-extrabold text-sky-700">+${formatRupiahText(tx.amount)}</span>
+                                    <button type="button" onclick="confirmDeleteTransaction('${escapeHtml(tx.id)}')" class="p-2 text-slate-400 hover:text-rose-600 rounded-lg transition" title="Hapus">
+                                        <i class="fa-solid fa-trash-can text-xs pointer-events-none"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    } else if (tx.type === 'unused') {
+                        html += `
+                            <div class="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/60 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-circle-check text-sm pointer-events-none"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900">TIDAK TERPAKAI</span>
+                                            <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(tx.reason || 'Bekal dari rumah')}</span>
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(tx.description || 'Uang pegangan tetap utuh')} • ${escapeHtml(formatClockHM(tx.createdAt))}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="text-sm font-extrabold text-emerald-800">Rp 0</span>
+                                    <button type="button" onclick="confirmDeleteTransaction('${escapeHtml(tx.id)}')" class="p-2 text-slate-400 hover:text-rose-600 rounded-lg transition" title="Hapus">
+                                        <i class="fa-solid fa-trash-can text-xs pointer-events-none"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        html += `
+                            <div class="p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 flex items-center justify-between gap-3 transition">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-receipt text-sm pointer-events-none"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(tx.category || 'Lainnya')}</span>
+                                            <span class="text-[10px] font-semibold text-slate-400">${escapeHtml(tx.method || 'Tunai')} • ${escapeHtml(formatClockHM(tx.createdAt))}</span>
+                                        </div>
+                                        <p class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5 truncate">${escapeHtml(tx.description || '-')}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <span class="text-sm font-extrabold text-rose-600 mr-1">-${formatRupiahText(tx.amount)}</span>
+                                    <button type="button" onclick="editExpenseItem('${escapeHtml(tx.id)}')" class="p-2 text-slate-400 hover:text-amber-600 rounded-lg transition" title="Edit">
+                                        <i class="fa-solid fa-pen text-xs pointer-events-none"></i>
+                                    </button>
+                                    <button type="button" onclick="confirmDeleteTransaction('${escapeHtml(tx.id)}')" class="p-2 text-slate-400 hover:text-rose-600 rounded-lg transition" title="Hapus">
+                                        <i class="fa-solid fa-trash-can text-xs pointer-events-none"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+
+                listEl.innerHTML = html;
+            }
+
+            // =================================================================
+            // 7. TOP UP, CARRY-OVER HARIAN & MUTASI REKENING
+            // =================================================================
+            function openTopUpModal() {
+                setTextSafe('topup-target-date', formatFullDateID(selectedDate));
+                const amtEl = document.getElementById('topup-amount');
+                const noteEl = document.getElementById('topup-note');
+                if (amtEl) amtEl.value = '';
+                if (noteEl) noteEl.value = '';
+                const modal = document.getElementById('topup-popup-modal');
+                if (modal) modal.classList.remove('hidden');
+                setTimeout(() => {
+                    if (amtEl) amtEl.focus();
+                }, 50);
+            }
+
+            function setTopUpQuick(val) {
+                const amtEl = document.getElementById('topup-amount');
+                if (!amtEl) return;
+                amtEl.value = formatDotNumber(val);
+                amtEl.focus();
+            }
+
+            function handleSaveTopUp(event) {
+                event.preventDefault();
+                try {
+                    const amount = parseRupiahNumber(document.getElementById('topup-amount')?.value || '');
+                    const source = document.getElementById('topup-source')?.value || 'Dikasih istri pagi ini';
+                    const description = (document.getElementById('topup-note')?.value || '').trim();
+
+                    if (amount <= 0) {
+                        showToast('Nominal top up harus lebih dari Rp 0.', 'error');
+                        return;
+                    }
+
+                    transactions.push({
+                        id: `tx-topup-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                        date: selectedDate,
+                        type: 'topup',
+                        amount,
+                        source,
+                        description,
+                        createdAt: new Date().toISOString()
+                    });
+
+                    saveAllState();
+                    closePopup('topup-popup-modal');
+                    renderStage2All();
+                    showToast(`Top up ${formatRupiahText(amount)} ditambahkan.`, 'success');
+                } catch (err) {
+                    console.error('Error simpan top up:', err);
+                    showToast('Gagal menyimpan top up.', 'error');
+                }
+            }
+
+            function carryOverToNextDay(sourceDate) {
+                const s = getDaySummary(sourceDate);
+                const nextDay = addDaysLocalISO(sourceDate, 1);
+                const carryVal = Math.max(0, s.endingBalance);
+
+                balancesByDate[nextDay] = {
+                    amount: carryVal,
+                    source: 'Sisa hari sebelumnya',
+                    createdAt: balancesByDate[nextDay]?.createdAt || new Date().toISOString()
+                };
+
+                saveAllState();
+                selectedDate = nextDay;
+                editingStage1 = false;
+                switchStage2Tab('pencatatan');
+                showStage2();
+                showToast(`Saldo ${formatRupiahText(carryVal)} dibawa ke ${formatCompactDateID(nextDay)}.`, 'success');
+            }
+
+            function renderHistoryAndMutations() {
+                const datesDesc = getAllRecordedDates().slice().reverse();
+                const rekapBody = document.getElementById('daily-rekap-tbody');
+                const rekapEmpty = document.getElementById('daily-rekap-empty');
+
+                if (rekapBody && rekapEmpty) {
+                    if (datesDesc.length === 0) {
+                        rekapBody.innerHTML = '';
+                        rekapEmpty.classList.remove('hidden');
+                    } else {
+                        rekapEmpty.classList.add('hidden');
+                        rekapBody.innerHTML = datesDesc.map(d => {
+                            const s = getDaySummary(d);
+                            return `
+                                <tr class="hover:bg-slate-50/80">
+                                    <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(formatCompactDateID(d))}</td>
+                                    <td class="py-3 px-3 text-right font-semibold text-slate-700 whitespace-nowrap">${formatRupiahText(s.initialBalance)}</td>
+                                    <td class="py-3 px-3 text-right font-bold text-sky-700 whitespace-nowrap">${s.totalTopUp > 0 ? '+' + formatRupiahText(s.totalTopUp) : 'Rp 0'}</td>
+                                    <td class="py-3 px-3 text-right font-bold text-rose-600 whitespace-nowrap">${s.totalSpent > 0 ? '-' + formatRupiahText(s.totalSpent) : 'Rp 0'}</td>
+                                    <td class="py-3 px-3 text-right font-extrabold ${s.endingBalance < 0 ? 'text-rose-700' : 'text-brand-800'} whitespace-nowrap">${formatRupiahText(s.endingBalance)}</td>
+                                    <td class="py-3 px-3 whitespace-nowrap">
+                                        <div class="flex items-center gap-2">
+                                            <button type="button" onclick="onStage2DateChanged('${escapeHtml(d)}'); switchStage2Tab('pencatatan');"
+                                                class="text-xs font-bold text-brand-700 hover:underline">Buka</button>
+                                            <button type="button" onclick="carryOverToNextDay('${escapeHtml(d)}')"
+                                                class="text-[11px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 px-2.5 py-1 rounded-lg transition">
+                                                Teruskan
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                }
+
+                const filterKind = document.getElementById('mutation-type-filter')?.value || 'ALL';
+                const allRows = buildLedgerRows();
+                const filteredRows = filterKind === 'ALL'
+                    ? allRows
+                    : allRows.filter(row => row.kind === filterKind);
+
+                const mutBody = document.getElementById('mutations-tbody');
+                const mutEmpty = document.getElementById('mutations-empty');
+
+                if (mutBody && mutEmpty) {
+                    if (filteredRows.length === 0) {
+                        mutBody.innerHTML = '';
+                        mutEmpty.classList.remove('hidden');
+                    } else {
+                        mutEmpty.classList.add('hidden');
+                        const badgeMap = {
+                            'SALDO AWAL': 'bg-amber-100 text-amber-900',
+                            'TOP UP': 'bg-sky-100 text-sky-900',
+                            'KELUAR / TERPAKAI': 'bg-rose-100 text-rose-800',
+                            'TIDAK TERPAKAI': 'bg-emerald-100 text-emerald-900'
+                        };
+
+                        mutBody.innerHTML = filteredRows.map(row => {
+                            const colorCls = row.signedAmount > 0
+                                ? 'text-sky-700'
+                                : (row.signedAmount < 0 ? 'text-rose-600' : 'text-emerald-700');
+                            const signPrefix = row.signedAmount > 0 ? '+' : (row.signedAmount < 0 ? '-' : '');
+                            return `
+                                <tr class="hover:bg-slate-50/80">
+                                    <td class="py-3 px-3 text-xs text-slate-600 whitespace-nowrap">
+                                        <span class="font-bold text-slate-800">${escapeHtml(formatCompactDateID(row.date))}</span>
+                                        <span class="text-slate-400 ml-1">${escapeHtml(row.time)}</span>
+                                    </td>
+                                    <td class="py-3 px-3 whitespace-nowrap">
+                                        <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full ${badgeMap[row.kind] || 'bg-slate-100 text-slate-700'}">${escapeHtml(row.kind)}</span>
+                                    </td>
+                                    <td class="py-3 px-3 text-xs sm:text-sm text-slate-700">${escapeHtml(row.description)}</td>
+                                    <td class="py-3 px-3 text-right font-extrabold whitespace-nowrap ${colorCls}">${signPrefix}${formatRupiahText(row.absAmount)}</td>
+                                    <td class="py-3 px-3 text-right font-extrabold text-slate-900 whitespace-nowrap">${formatRupiahText(row.balanceAfter)}</td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                }
+            }
+
+            // =================================================================
+            // 8. POP-UP LAPORAN WHATSAPP KE ISTRI, SALIN & EKSPOR/IMPORT
+            // =================================================================
+            function normalizeWaPhoneIntl(rawPhone) {
+                let digits = String(rawPhone || '').replace(/\D/g, '');
+                if (!digits) digits = DEFAULT_WA_PHONE;
+                if (digits.startsWith('0')) {
+                    digits = '62' + digits.slice(1);
+                } else if (!digits.startsWith('62')) {
+                    digits = '62' + digits;
+                }
+                return digits;
+            }
+
+            function composeDailyWifeReport() {
+                const s = getDaySummary(selectedDate);
+                const lineSep = '────────────────────';
+                const lines = [
+                    '📋 *LAPORAN KEUANGAN HARIAN AYAH*',
+                    `📅 ${formatFullDateID(selectedDate)}`,
+                    lineSep,
+                    `💰 *Saldo Awal:* ${formatRupiahText(s.initialBalance)}`,
+                    `📌 _Sumber: ${s.source || 'Dikasih istri pagi ini'}_`
+                ];
+
+                if (s.totalTopUp > 0) {
+                    const topupDetails = s.topupItems
+                        .map(t => `${formatRupiahText(t.amount)} (${t.source || 'Top Up'}${t.description ? ' - ' + t.description : ''})`)
+                        .join(', ');
+                    lines.push(`➕ *Top Up:* ${formatRupiahText(s.totalTopUp)} — _${topupDetails}_`);
+                }
+
+                lines.push('', '*Rincian Penggunaan Uang:*');
+
+                if (s.expenseItems.length > 0) {
+                    s.expenseItems.forEach((item, idx) => {
+                        const descSuffix = item.description ? ` — ${item.description}` : '';
+                        lines.push(`${idx + 1}. *${item.category || 'Lainnya'}* (${item.method || 'Tunai'}): ${formatRupiahText(item.amount)}${descSuffix}`);
+                    });
+                    if (s.unusedItems.length > 0) {
+                        const u = s.unusedItems[0];
+                        const fullReason = `${u.reason || 'Tidak terpakai'}${u.description ? ' — ' + u.description : ''}`;
+                        lines.push(`📝 *Catatan:* ${fullReason}`);
+                    }
+                } else if (s.unusedItems.length > 0) {
+                    const u = s.unusedItems[0];
+                    const fullReason = `${u.reason || 'Tidak terpakai'}${u.description ? ' — ' + u.description : ''}`;
+                    lines.push('✅ *Tidak terpakai / utuh (Rp 0)*');
+                    lines.push(`📝 *Alasan:* ${fullReason}`);
+                } else {
+                    lines.push('ℹ️ _Belum ada catatan penggunaan uang hari ini._');
+                }
+
+                lines.push(
+                    lineSep,
+                    `🧾 *Total Terpakai:* ${formatRupiahText(s.totalSpent)}`,
+                    `💵 *Sisa Saldo Sekarang:* ${formatRupiahText(s.endingBalance)}`,
+                    '',
+                    '_Laporan jujur & transparan untuk istri ❤️_'
+                );
+
+                return lines.join('\n');
+            }
+
+            function buildWaSendUrl() {
+                const intlPhone = normalizeWaPhoneIntl(wifeWaPhone);
+                const message = composeDailyWifeReport();
+                return `https://wa.me/${intlPhone}?text=${encodeURIComponent(message)}`;
+            }
+
+            function refreshWaPopupPreview() {
+                const ta = document.getElementById('wa-popup-textarea');
+                const sendLink = document.getElementById('wa-popup-send-btn');
+                const activeLbl = document.getElementById('wife-phone-active-text');
+                const phoneInp = document.getElementById('wife-phone-input');
+
+                if (ta) ta.value = composeDailyWifeReport();
+                if (sendLink) sendLink.href = buildWaSendUrl();
+                if (activeLbl) activeLbl.textContent = wifeWaPhone || DEFAULT_WA_PHONE;
+                if (phoneInp && document.activeElement !== phoneInp) {
+                    phoneInp.value = wifeWaPhone || DEFAULT_WA_PHONE;
+                }
+            }
+
+            function openWaReportPopup() {
+                refreshWaPopupPreview();
+                const modal = document.getElementById('wa-popup-modal');
+                if (modal) modal.classList.remove('hidden');
+            }
+
+            function refreshWaLinkBeforeOpen(event) {
+                const url = buildWaSendUrl();
+                if (event && event.currentTarget) {
+                    event.currentTarget.href = url;
+                }
+                showToast(`Membuka WhatsApp ke ${normalizeWaPhoneIntl(wifeWaPhone)}...`, 'info');
+            }
+
+            function saveWifeWaPhone() {
+                const phoneInp = document.getElementById('wife-phone-input');
+                const candidate = (phoneInp?.value || '').trim();
+                if (candidate.replace(/\D/g, '').length < 8) {
+                    showToast('Masukkan nomor WhatsApp istri yang valid.', 'error');
+                    return;
+                }
+                wifeWaPhone = candidate;
+                saveAllState();
+                refreshWaPopupPreview();
+                showToast(`Nomor WA istri disimpan: ${wifeWaPhone}`, 'success');
+            }
+
+            function copyWaReportText() {
+                const text = composeDailyWifeReport();
+                const ta = document.getElementById('wa-popup-textarea');
+                if (ta) ta.value = text;
+
+                let ok = false;
+                try {
+                    if (ta) {
+                        ta.focus();
+                        ta.select();
+                        ok = document.execCommand('copy');
+                    }
+                } catch (err) {
+                    ok = false;
+                }
+
+                if (ok) {
+                    showToast('Teks laporan WA berhasil disalin.', 'success');
+                } else {
+                    showToast('Silakan salin teks langsung dari kotak pratinjau.', 'info');
+                }
+            }
+
+            function exportMutationsCSV() {
+                try {
+                    const rows = buildLedgerRows().slice().reverse();
+                    const header = ['Tanggal', 'Waktu', 'Jenis_Transaksi', 'Keterangan', 'Nominal', 'Saldo_Berjalan'];
+                    const lines = [header.join(',')];
+
+                    rows.forEach(r => {
+                        lines.push([
+                            r.date,
+                            r.time,
+                            `"${String(r.kind || '').replace(/"/g, '""')}"`,
+                            `"${String(r.description || '').replace(/"/g, '""')}"`,
+                            r.signedAmount,
+                            r.balanceAfter
+                        ].join(','));
+                    });
+
+                    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `mutasi-jurnal-ayah-${getTodayLocalISO()}.csv`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                    showToast('Berkas CSV mutasi berhasil diunduh.', 'success');
+                } catch (err) {
+                    console.error('Error export CSV:', err);
+                    showToast('Gagal mengekspor CSV.', 'error');
+                }
+            }
+
+            function exportBackupJSON() {
+                try {
+                    const payload = {
+                        app: 'Jurnal Pengeluaran Ayah & Keluarga',
+                        exportedAt: new Date().toISOString(),
+                        wifeWaPhone,
+                        balancesByDate,
+                        transactions
+                    };
+                    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `backup-jurnal-ayah-${getTodayLocalISO()}.json`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                    showToast('Backup JSON berhasil diunduh.', 'success');
+                } catch (err) {
+                    console.error('Error backup JSON:', err);
+                    showToast('Gagal mengunduh backup JSON.', 'error');
+                }
+            }
+
+            function importBackupJSON(event) {
+                const file = event?.target?.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        const data = JSON.parse(String(e.target?.result || ''));
+                        if (data && typeof data === 'object') {
+                            if (data.balancesByDate && typeof data.balancesByDate === 'object' && !Array.isArray(data.balancesByDate)) {
+                                balancesByDate = data.balancesByDate;
+                            }
+                            if (Array.isArray(data.transactions)) {
+                                transactions = data.transactions;
+                            }
+                            if (data.wifeWaPhone) {
+                                wifeWaPhone = String(data.wifeWaPhone).trim() || DEFAULT_WA_PHONE;
+                            }
+                            saveAllState();
+                            closePopup('data-popup-modal');
+                            editingStage1 = false;
+                            syncStageView(selectedDate || getTodayLocalISO());
+                            showToast('Data JSON berhasil dipulihkan.', 'success');
+                        } else {
+                            showToast('Struktur berkas JSON tidak valid.', 'error');
+                        }
+                    } catch (err) {
+                        console.error('Error restore JSON:', err);
+                        showToast('Berkas JSON tidak dapat dibaca.', 'error');
+                    }
+                };
+                reader.readAsText(file);
+                event.target.value = '';
+            }
+
+            function loadSampleMutationDemo() {
+                const yesterday = addDaysLocalISO(getTodayLocalISO(), -1);
+                const today = getTodayLocalISO();
+                const ts = new Date().toISOString();
+
+                balancesByDate = {
+                    [yesterday]: { amount: 100000, source: 'Dikasih istri pagi ini', createdAt: ts },
+                    [today]: { amount: 90000, source: 'Sisa hari sebelumnya', createdAt: ts }
+                };
+                transactions = [
+                    {
+                        id: 'demo-tx-1',
+                        date: yesterday,
+                        type: 'expense',
+                        amount: 10000,
+                        category: 'Makan & Minum Kerja',
+                        method: 'Tunai',
+                        description: 'Kopi & sarapan pagi',
+                        createdAt: ts
+                    }
+                ];
+
+                saveAllState();
+                closePopup('data-popup-modal');
+                editingStage1 = false;
+                syncStageView(today);
+                showToast('Contoh mutasi 100 rb -> terpakai 10 rb -> sisa 90 rb dimuat.', 'success');
+            }
+
+            function resetAllAppData() {
+                balancesByDate = {};
+                transactions = [];
+                wifeWaPhone = DEFAULT_WA_PHONE;
+                removeStorageSafe(KEY_BALANCES);
+                removeStorageSafe(KEY_TRANSACTIONS);
+                removeStorageSafe(KEY_WIFE_WA);
+                resetExpenseForms();
+                closePopup('data-popup-modal');
+                editingStage1 = false;
+                syncStageView(getTodayLocalISO());
+                showToast('Semua data telah direset.', 'info');
+            }
+
+            // =================================================================
+            // 9. KONTROL POP-UP & EKSPOS FUNGSI GLOBAL AMAN
+            // =================================================================
+            function openDataModal() {
+                const modal = document.getElementById('data-popup-modal');
+                if (modal) modal.classList.remove('hidden');
+            }
+
+            function closePopup(popupId) {
+                const modal = document.getElementById(popupId);
+                if (modal) modal.classList.add('hidden');
+            }
+
+            window.formatRupiahField = formatRupiahField;
+            window.openDataModal = openDataModal;
+            window.closePopup = closePopup;
+            window.logoutToStage1 = logoutToStage1;
+            window.submitStage1 = submitStage1;
+            window.onStage1DateChanged = onStage1DateChanged;
+            window.setStage1QuickAmount = setStage1QuickAmount;
+            window.applyCarryoverToStage1 = applyCarryoverToStage1;
+            window.cancelEditStage1 = cancelEditStage1;
+            window.onStage2DateChanged = onStage2DateChanged;
+            window.stepStage2Date = stepStage2Date;
+            window.editCurrentDayInitialBalance = editCurrentDayInitialBalance;
+            window.openTopUpModal = openTopUpModal;
+            window.setTopUpQuick = setTopUpQuick;
+            window.handleSaveTopUp = handleSaveTopUp;
+            window.switchStage2Tab = switchStage2Tab;
+            window.setModeTab = setModeTab;
+            window.pickUnusedReason = pickUnusedReason;
+            window.highlightMatchingReasonBtn = highlightMatchingReasonBtn;
+            window.handleSaveUsedExpense = handleSaveUsedExpense;
+            window.handleSaveUnusedDay = handleSaveUnusedDay;
+            window.resetExpenseForms = resetExpenseForms;
+            window.editExpenseItem = editExpenseItem;
+            window.confirmDeleteTransaction = confirmDeleteTransaction;
+            window.carryOverToNextDay = carryOverToNextDay;
+            window.renderHistoryAndMutations = renderHistoryAndMutations;
+            window.openWaReportPopup = openWaReportPopup;
+            window.refreshWaLinkBeforeOpen = refreshWaLinkBeforeOpen;
+            window.saveWifeWaPhone = saveWifeWaPhone;
+            window.copyWaReportText = copyWaReportText;
+            window.exportMutationsCSV = exportMutationsCSV;
+            window.exportBackupJSON = exportBackupJSON;
+            window.importBackupJSON = importBackupJSON;
+            window.loadSampleMutationDemo = loadSampleMutationDemo;
+            window.resetAllAppData = resetAllAppData;
+
+            // =================================================================
+            // 10. INISIALISASI DOM AMAN
+            // =================================================================
+            document.addEventListener('DOMContentLoaded', () => {
+                try {
+                    loadAllState();
+                    selectedDate = getTodayLocalISO();
+                    highlightMatchingReasonBtn(document.getElementById('unused-reason-input')?.value || 'Bekal dari rumah');
+                    refreshWaPopupPreview();
+                    syncStageView(selectedDate);
+                } catch (err) {
+                    console.error('Kesalahan saat memuat aplikasi:', err);
+                    selectedDate = getTodayLocalISO();
+                    showStage1(null);
+                    showToast('Tampilan disetel ulang ke Tahap 1.', 'error');
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
