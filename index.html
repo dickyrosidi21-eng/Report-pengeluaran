@@ -386,7 +386,7 @@
                             </button>
                             <button type="submit" id="save-used-btn"
                                 class="flex-1 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold py-3 px-4 rounded-xl shadow-sm transition text-sm">
-                                Simpan & Buka Laporan WA
+                                Simpan Pengeluaran
                             </button>
                         </div>
                     </form>
@@ -439,7 +439,7 @@
 
                         <button type="submit"
                             class="w-full bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold py-3 px-4 rounded-xl shadow-sm transition text-sm">
-                            Simpan & Buka Laporan WA (Rp 0)
+                            Simpan Status Tidak Terpakai (Rp 0)
                         </button>
                     </form>
                 </div>
@@ -455,7 +455,7 @@
                             <button type="button" onclick="openWaReportPopup()"
                                 class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-brand-900 border border-emerald-200 font-bold px-3 py-1.5 rounded-xl text-xs transition active:scale-95">
                                 <i class="fa-brands fa-whatsapp text-emerald-600 pointer-events-none"></i>
-                                <span class="pointer-events-none">Laporan WA</span>
+                                <span class="pointer-events-none">Laporkan ke WA Istri</span>
                             </button>
                             <span id="day-activity-count" class="text-xs font-bold bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl">0 Item</span>
                         </div>
@@ -469,6 +469,18 @@
                         </div>
                         <p class="text-sm font-bold text-slate-700">Belum ada transaksi di tanggal ini</p>
                         <p class="text-xs text-slate-500 mt-1">Gunakan formulir di samping untuk mencatat Uang Terpakai atau Tidak Terpakai.</p>
+                    </div>
+
+                    <!-- Tombol Terpisah Khusus Laporan WhatsApp di Bagian Bawah -->
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p class="text-xs text-slate-500">
+                            Sudah selesai mencatat semua aktivitas hari ini? Kirim rangkuman ke WhatsApp istri.
+                        </p>
+                        <button type="button" onclick="openWaReportPopup()"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition shrink-0">
+                            <i class="fa-brands fa-whatsapp text-base pointer-events-none"></i>
+                            <span class="pointer-events-none">Laporkan ke WA Istri</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1429,7 +1441,7 @@
                 if (reasonEl) reasonEl.value = 'Bekal dari rumah';
                 if (extraNoteEl) extraNoteEl.value = '';
                 if (pillEl) pillEl.classList.add('hidden');
-                if (saveBtnEl) saveBtnEl.textContent = 'Simpan & Buka Laporan WA';
+                if (saveBtnEl) saveBtnEl.textContent = 'Simpan Pengeluaran';
                 if (cancelEditEl) cancelEditEl.classList.add('hidden');
 
                 highlightMatchingReasonBtn('Bekal dari rumah');
@@ -1481,7 +1493,7 @@
                     saveAllState();
                     resetExpenseForms();
                     renderStage2All();
-                    openWaReportPopup();
+                    showToast(editId ? 'Perubahan pengeluaran berhasil disimpan.' : 'Catatan berhasil disimpan.', 'success');
                 } catch (err) {
                     console.error('Error simpan uang terpakai:', err);
                     showToast('Gagal menyimpan pengeluaran.', 'error');
@@ -1509,7 +1521,7 @@
                     saveAllState();
                     resetExpenseForms();
                     renderStage2All();
-                    openWaReportPopup();
+                    showToast('Catatan berhasil disimpan.', 'success');
                 } catch (err) {
                     console.error('Error simpan mode tidak terpakai:', err);
                     showToast('Gagal menyimpan status tidak terpakai.', 'error');
@@ -1545,7 +1557,7 @@
                 }
                 if (noteEl) noteEl.value = item.description || '';
                 if (pillEl) pillEl.classList.remove('hidden');
-                if (saveBtnEl) saveBtnEl.textContent = 'Update & Buka Laporan WA';
+                if (saveBtnEl) saveBtnEl.textContent = 'Simpan Perubahan';
                 if (cancelEditEl) cancelEditEl.classList.remove('hidden');
 
                 if (amtEl) amtEl.focus();
