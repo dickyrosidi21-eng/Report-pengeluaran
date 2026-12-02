@@ -1889,7 +1889,9 @@
                     const topupDetails = s.topupItems
                         .map(t => `${formatRupiahText(t.amount)} (${t.source || 'Top Up'}${t.description ? ' - ' + t.description : ''})`)
                         .join(', ');
+                    const totalAvailableToday = s.initialBalance + s.totalTopUp;
                     lines.push(`➕ *Top Up:* ${formatRupiahText(s.totalTopUp)} — _${topupDetails}_`);
+                    lines.push(`💳 *Total Saldo Hari Ini:* ${formatRupiahText(totalAvailableToday)}`);
                 }
 
                 lines.push('', '*Rincian Penggunaan Uang:*');
